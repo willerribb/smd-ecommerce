@@ -9,20 +9,25 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+/**
+ * DAO dos produtos.
+ */
 public class ProdutoDAO {
 
-    // every select brings the category name with the JOIN
     private static final String SELECT_COM_CATEGORIA =
             "SELECT p.id, p.descricao, p.preco, p.quantidade, p.foto, p.ativo, "
           + "       c.id AS categoria_id, c.nome AS categoria_nome "
           + "FROM produto p "
           + "JOIN categoria c ON c.id = p.categoria_id ";
 
-    // store page: active products with stock, in alphabetical order
+    // lista os produtos por categoria e em ordem alfabética
     public List<Produto> listarDisponiveis() {
-        String sql = SELECT_COM_CATEGORIA + "WHERE p.ativo AND p.quantidade > 0 ORDER BY p.descricao";
+        String sql = SELECT_COM_CATEGORIA + "WHERE p.ativo AND p.quantidade > 0 ORDER BY c.nome, p.descricao";
         List<Produto> produtos = new ArrayList<>();
 
         try (Connection conn = ConnectionFactory.getConnection();
@@ -39,7 +44,69 @@ public class ProdutoDAO {
         return produtos;
     }
 
-    // admin page: active products (with or without stock) or inactive ones
+    public List<Produto> buscarDisponiveis(String texto) {
+        String sql = SELECT_COM_CATEGORIA
+                   + "WHERE p.ativo AND p.quantidade > 0 AND p.descricao ILIKE ? ORDER BY p.descricao";
+        List<Produto> produtos = new ArrayList<>();
+
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            String escapado = texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+            stmt.setString(1, "%" + escapado + "%");
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    produtos.add(mapear(rs));
+                }
+            }
+
+        } catch (SQLException e) {
+            ErrosBanco.registrar("ProdutoDAO.buscarDisponiveis", e);
+        }
+        return produtos;
+    }
+
+    // gera o relatório de produtos sem estoque
+    public List<Produto> listarSemEstoque() {
+        String sql = SELECT_COM_CATEGORIA + "WHERE p.ativo AND p.quantidade = 0 ORDER BY p.descricao";
+        List<Produto> produtos = new ArrayList<>();
+
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                produtos.add(mapear(rs));
+            }
+
+        } catch (SQLException e) {
+            ErrosBanco.registrar("ProdutoDAO.listarSemEstoque", e);
+        }
+        return produtos;
+    }
+
+    public Map<Integer, Produto> listarPorIds(Collection<Integer> ids) {
+        String sql = SELECT_COM_CATEGORIA + "WHERE p.id = ANY (?)";
+        Map<Integer, Produto> produtos = new HashMap<>();
+
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setArray(1, conn.createArrayOf("integer", ids.toArray()));
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Produto produto = mapear(rs);
+                    produtos.put(produto.getId(), produto);
+                }
+            }
+
+        } catch (SQLException e) {
+            ErrosBanco.registrar("ProdutoDAO.listarPorIds", e);
+        }
+        return produtos;
+    }
+
+    // lista os produtos na página de administração
     public List<Produto> listar(boolean ativos) {
         String sql = SELECT_COM_CATEGORIA + "WHERE p.ativo = ? ORDER BY p.descricao";
         List<Produto> produtos = new ArrayList<>();
@@ -60,7 +127,6 @@ public class ProdutoDAO {
         return produtos;
     }
 
-    // returns the product that matches the id (active or not), otherwise returns null
     public Produto findById(int id) {
         String sql = SELECT_COM_CATEGORIA + "WHERE p.id = ?";
 
@@ -78,7 +144,6 @@ public class ProdutoDAO {
         }
     }
 
-    // inserts a new product, id provided by the db
     public boolean insert(Produto produto) {
         String sql = "INSERT INTO produto (descricao, preco, quantidade, foto, categoria_id) "
                    + "VALUES (?, ?, ?, ?, ?)";
@@ -104,7 +169,6 @@ public class ProdutoDAO {
         }
     }
 
-    // updates a product's data (it doesn't change whether it's active)
     public boolean update(Produto produto) {
         String sql = "UPDATE produto SET descricao = ?, preco = ?, quantidade = ?, foto = ?, categoria_id = ? "
                    + "WHERE id = ?";
@@ -122,8 +186,6 @@ public class ProdutoDAO {
         }
     }
 
-    // a product that was already sold stays in the db because of the purchase history,
-    // so it's only deactivated. one that was never sold is deleted for real
     public ResultadoExclusao delete(int id) {
         boolean vendido = foiVendido(id);
         String sql = vendido
@@ -145,7 +207,6 @@ public class ProdutoDAO {
         }
     }
 
-    // puts a deactivated product back in the store
     public boolean reativar(int id) {
         String sql = "UPDATE produto SET ativo = TRUE WHERE id = ?";
 
@@ -161,7 +222,6 @@ public class ProdutoDAO {
         }
     }
 
-    // checks if the product shows up in any purchase
     private boolean foiVendido(int id) {
         String sql = "SELECT 1 FROM item_venda WHERE produto_id = ?";
 
@@ -179,7 +239,6 @@ public class ProdutoDAO {
         }
     }
 
-    // same 5 parameters for insert and update
     private void preencher(PreparedStatement stmt, Produto produto) throws SQLException {
         stmt.setString(1, produto.getDescricao());
         stmt.setBigDecimal(2, produto.getPreco());

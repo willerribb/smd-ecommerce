@@ -1,5 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- message saved before a redirect (Sessao.definirMensagem), shown only once --%>
+<%-- message saved before a redirect, shown only once --%>
+<div class="mensagens" data-mensagens>
 <c:if test="${not empty sessionScope.mensagem}">
     <div class="alert alert-${sessionScope.tipoMensagem} alert-dismissible fade show" role="alert">
         <c:out value="${sessionScope.mensagem}"/>
@@ -8,3 +9,4 @@
     <c:remove var="mensagem" scope="session"/>
     <c:remove var="tipoMensagem" scope="session"/>
 </c:if>
+</div>

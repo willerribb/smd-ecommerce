@@ -2,6 +2,7 @@ package ufc.servlet;
 
 import ufc.dao.UsuarioDAO;
 import ufc.modelo.Usuario;
+import ufc.util.Endereco;
 import ufc.util.Navegacao;
 import ufc.util.Sessao;
 import ufc.util.ValidadorUsuario;
@@ -15,7 +16,9 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-// customer signup (admin is always false here)
+/**
+ * Servlet do cadastro de clientes.
+ */
 @WebServlet("/cadastro")
 public class CadastroClienteServlet extends HttpServlet {
 
@@ -44,26 +47,38 @@ public class CadastroClienteServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        String nome = ValidadorUsuario.limpar(request.getParameter("nome"));
         String login = ValidadorUsuario.limpar(request.getParameter("login"));
-        String email = ValidadorUsuario.normalizarEmail(request.getParameter("email"));
-        String endereco = ValidadorUsuario.limpar(request.getParameter("endereco"));
-        String senha = request.getParameter("senha"); // senha não leva trim
+        String senha = request.getParameter("senha");
         String confirmacao = request.getParameter("confirmacaoSenha");
+        String nome = ValidadorUsuario.limpar(request.getParameter("nome"));
+        String email = ValidadorUsuario.normalizarEmail(request.getParameter("email"));
+        Endereco endereco = new Endereco(
+                ValidadorUsuario.limpar(request.getParameter("endereco")),
+                ValidadorUsuario.limpar(request.getParameter("cidade")),
+                ValidadorUsuario.limpar(request.getParameter("estado")),
+                Endereco.formatarCep(ValidadorUsuario.limpar(request.getParameter("cep"))));
         String destino = Navegacao.destinoSeguro(request, request.getParameter("destino"));
 
-        String erro = ValidadorUsuario.validarDados(nome, login, email, endereco);
+        String etapa = "1";
+        String erro = ValidadorUsuario.validarLogin(login);
         if (erro == null) {
             erro = ValidadorUsuario.validarNovaSenha(senha, confirmacao);
         }
         if (erro == null && usuarioDAO.existeLogin(login)) {
             erro = "Esse nome de usuário já está em uso. Escolha outro.";
         }
+        if (erro == null) {
+            etapa = "2";
+            erro = Endereco.validar(endereco.getLogradouro(), endereco.getCidade(), endereco.getUf(), endereco.getCep());
+        }
+        if (erro == null) {
+            erro = ValidadorUsuario.validarDados(nome, login, email, endereco.juntar());
+        }
         if (erro == null && usuarioDAO.existeEmail(email)) {
             erro = "Já existe uma conta com esse e-mail. Se for sua, entre com seu nome de usuário.";
         }
 
-        Usuario novoCliente = new Usuario(nome, login, senha, email, endereco, false);
+        Usuario novoCliente = new Usuario(nome, login, senha, email, endereco.juntar(), false);
 
         if (erro == null && !usuarioDAO.insert(novoCliente)) {
             erro = "Não foi possível concluir o cadastro agora. Tente novamente em alguns minutos.";
@@ -71,19 +86,21 @@ public class CadastroClienteServlet extends HttpServlet {
 
         if (erro != null) {
             Map<String, String> valores = new HashMap<>();
+            valores.put("login", login);
             valores.put("nome", nome);
             valores.put("email", email);
-            valores.put("endereco", endereco);
-            valores.put("login", login);
+            valores.put("cep", endereco.getCep());
+            valores.put("endereco", endereco.getLogradouro());
+            valores.put("estado", endereco.getUf());
+            valores.put("cidade", endereco.getCidade());
             valores.put("destino", destino);
+            valores.put("etapa", etapa);
             Sessao.abrirPainel(request, "cadastro", "danger", erro, valores);
             response.sendRedirect(request.getContextPath() + "/");
             return;
         }
 
         Sessao.iniciar(request, novoCliente);
-        Sessao.definirMensagem(request, "success",
-                "Conta criada! Boas-vindas, " + novoCliente.getPrimeiroNome() + ".");
         response.sendRedirect(destino);
     }
 }

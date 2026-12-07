@@ -10,6 +10,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 
+/**
+ * Servlet do logout.
+ */
 @WebServlet("/logout")
 public class LogoutServlet extends HttpServlet {
 
@@ -17,7 +20,6 @@ public class LogoutServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         Sessao.encerrar(request);
-        Sessao.definirMensagem(request, "info", "Você saiu da sua conta.");
         response.sendRedirect(request.getContextPath() + "/");
     }
 

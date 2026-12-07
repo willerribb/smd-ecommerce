@@ -17,6 +17,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 
+/**
+ * Filtro que protege as páginas da conta e as de administrador.
+ */
 @WebFilter({"/minha-conta", "/minha-conta/*", "/admin/*"})
 public class AutenticacaoFilter implements Filter {
 
@@ -35,8 +38,6 @@ public class AutenticacaoFilter implements Filter {
 
         Usuario usuario = Sessao.getUsuarioLogado(request);
         if (usuario == null) {
-            // saves the requested page (with ?editar=3 etc.) to go back after login.
-            // a POST can't be repeated, so in that case it goes to minha-conta
             String destino = request.getContextPath() + "/minha-conta";
             if ("GET".equals(request.getMethod())) {
                 String consulta = request.getQueryString();

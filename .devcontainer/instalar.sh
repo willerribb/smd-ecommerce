@@ -8,12 +8,11 @@ TOMCAT_VERSAO="9.0.123" # same version as in intellij
 TOMCAT_DIR="$HOME/tomcat"
 
 echo "==> Instalando o PostgreSQL"
-# || true: a broken extra repo in the image (yarn) shouldn't stop the install
 sudo apt-get update -qq || true
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql > /dev/null
 sudo service postgresql start > /dev/null
 
-# same password as the db.properties below (the db only accepts connections from inside the codespace)
+# same password as the db.properties below
 sudo runuser -u postgres -- psql -qc "ALTER USER postgres PASSWORD 'postgres';"
 
 echo "==> Criando o banco ecommerce_db"
@@ -21,7 +20,6 @@ bash "$RAIZ/.devcontainer/banco.sh" recriar
 
 echo "==> Baixando o Tomcat $TOMCAT_VERSAO"
 if [ ! -d "$TOMCAT_DIR" ]; then
-    # archive.apache.org keeps the old versions
     curl -fsSL "https://archive.apache.org/dist/tomcat/tomcat-9/v$TOMCAT_VERSAO/bin/apache-tomcat-$TOMCAT_VERSAO.tar.gz" \
         | tar -xz -C "$HOME"
     mv "$HOME/apache-tomcat-$TOMCAT_VERSAO" "$TOMCAT_DIR"

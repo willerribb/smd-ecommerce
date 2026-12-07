@@ -7,6 +7,9 @@ import javax.servlet.http.HttpSession;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Dados guardados na sessão do usuário.
+ */
 public final class Sessao {
 
     public static final String USUARIO_LOGADO = "usuarioLogado";
@@ -14,7 +17,6 @@ public final class Sessao {
     public static final String MENSAGEM = "mensagem";
     public static final String TIPO_MENSAGEM = "tipoMensagem";
 
-    // read by entrada.jsp
     public static final String PAINEL = "painel";
     public static final String MENSAGEM_PAINEL = "mensagemPainel";
     public static final String TIPO_MENSAGEM_PAINEL = "tipoMensagemPainel";
@@ -59,8 +61,7 @@ public final class Sessao {
         sessao.setAttribute(MENSAGEM, texto);
     }
 
-    // tells entrada.jsp which panel to open ("login" or "cadastro"), with an alert and the form values
-    // tipo, mensagem and valores can be null
+    // painel que abre nas páginas iniciais com um alerta e os valores do formulário
     public static void abrirPainel(HttpServletRequest request, String painel, String tipo,
                                    String mensagem, Map<String, String> valores) {
         HttpSession sessao = request.getSession(true);

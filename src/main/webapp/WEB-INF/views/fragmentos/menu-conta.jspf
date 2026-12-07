@@ -1,0 +1,36 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- menu of the account pages. menuConta marks the current item. the last group is only for admins --%>
+<c:set var="atual" value='aria-current="page"'/>
+<div class="conta-menu">
+    <nav class="menu-conta" aria-label="Minha conta">
+        <div class="menu-conta-ola">
+            <i class="ph ph-user-circle" aria-hidden="true"></i>
+            <div>
+                <div>Olá,</div>
+                <div class="menu-conta-nome"><c:out value="${sessionScope.usuarioLogado.nome}"/></div>
+            </div>
+        </div>
+        <ul>
+            <li><a class="menu-conta-item" href="${raiz}/minha-conta" ${menuConta == 'visao' ? atual : ''}><i class="ph ph-user" aria-hidden="true"></i>Visão geral</a></li>
+        </ul>
+        <ul>
+            <li><a class="menu-conta-item" href="${raiz}/minha-conta/pedidos" ${menuConta == 'pedidos' ? atual : ''}><i class="ph ph-package" aria-hidden="true"></i>Meus pedidos</a></li>
+        </ul>
+        <ul>
+            <li><a class="menu-conta-item" href="${raiz}/minha-conta/dados" ${menuConta == 'perfil' ? atual : ''}><i class="ph ph-pencil-simple" aria-hidden="true"></i>Editar perfil</a></li>
+            <li><a class="menu-conta-item" href="${raiz}/minha-conta/senha" ${menuConta == 'senha' ? atual : ''}><i class="ph ph-lock" aria-hidden="true"></i>Mudar senha</a></li>
+            <li><a class="menu-conta-item" href="${raiz}/minha-conta/endereco" ${menuConta == 'endereco' ? atual : ''}><i class="ph ph-house" aria-hidden="true"></i>Meu endereço</a></li>
+        </ul>
+        <c:if test="${sessionScope.usuarioLogado.admin}">
+            <ul aria-label="Administração">
+                <li><a class="menu-conta-item" href="${raiz}/admin/pedidos" ${menuConta == 'admpedidos' ? atual : ''}><i class="ph ph-receipt" aria-hidden="true"></i>Pedidos</a></li>
+                <li><a class="menu-conta-item" href="${raiz}/admin/produtos" ${menuConta == 'produtos' ? atual : ''}><i class="ph ph-squares-four" aria-hidden="true"></i>Produtos</a></li>
+                <li><a class="menu-conta-item" href="${raiz}/admin/categorias" ${menuConta == 'categorias' ? atual : ''}><i class="ph ph-tag" aria-hidden="true"></i>Categorias</a></li>
+                <li><a class="menu-conta-item" href="${raiz}/admin/relatorios" ${menuConta == 'relatorios' ? atual : ''}><i class="ph ph-chart-bar" aria-hidden="true"></i>Relatórios</a></li>
+            </ul>
+        </c:if>
+        <form action="${raiz}/logout" method="post">
+            <button type="submit" class="menu-conta-item item-perigo"><i class="ph ph-sign-out" aria-hidden="true"></i>Sair da minha conta</button>
+        </form>
+    </nav>
+</div>

@@ -3,8 +3,9 @@ package ufc.util;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
-// rules for user creation and profile editing.
-// each method returns the first error message found (or no error message at all)
+/**
+ * Validação dos dados de usuário.
+ */
 public final class ValidadorUsuario {
 
     private static final Pattern FORMATO_LOGIN = Pattern.compile("[A-Za-z0-9._-]{6,50}");
@@ -15,7 +16,6 @@ public final class ValidadorUsuario {
     private ValidadorUsuario() {
     }
 
-    // checks name, username, email and address
     public static String validarDados(String nome, String login, String email, String endereco) {
         if (vazio(nome) || vazio(login) || vazio(email) || vazio(endereco)) {
             return "Preencha todos os campos.";
@@ -23,9 +23,9 @@ public final class ValidadorUsuario {
         if (nome.length() > 150 || endereco.length() > 255) {
             return "O nome deve ter até 150 caracteres e o endereço até 255.";
         }
-        if (!FORMATO_LOGIN.matcher(login).matches()) {
-            return "O nome de usuário deve ter de 6 a 50 caracteres, usando apenas letras, números, "
-                 + "ponto, hífen ou sublinhado.";
+        String erroLogin = validarLogin(login);
+        if (erroLogin != null) {
+            return erroLogin;
         }
         if (email.length() > 150 || !FORMATO_EMAIL.matcher(email).matches()) {
             return "Informe um e-mail válido.";
@@ -33,7 +33,14 @@ public final class ValidadorUsuario {
         return null;
     }
 
-    // checks a new password
+    public static String validarLogin(String login) {
+        if (vazio(login) || !FORMATO_LOGIN.matcher(login).matches()) {
+            return "O nome de usuário deve ter de 6 a 50 caracteres, usando apenas letras, números, "
+                 + "ponto, hífen ou sublinhado.";
+        }
+        return null;
+    }
+
     public static String validarNovaSenha(String senha, String confirmacao) {
         if (senha == null || senha.isEmpty()) {
             return "Preencha todos os campos.";
@@ -50,12 +57,12 @@ public final class ValidadorUsuario {
         return null;
     }
 
-    // removes blank spaces from start and end of strings
+    // limpa espaços vazios em strings
     public static String limpar(String valor) {
         return valor == null ? null : valor.trim();
     }
 
-    // normalizes emails
+    // padroniza os emails
     public static String normalizarEmail(String email) {
         return email == null ? null : email.trim().toLowerCase();
     }

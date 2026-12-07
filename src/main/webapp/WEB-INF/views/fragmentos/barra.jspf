@@ -1,0 +1,60 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- top bar: search, user menu, admin shortcut and cart --%>
+<c:set var="usuarioNav" value="${sessionScope.usuarioLogado}"/>
+<%-- current page, with the query string --%>
+<c:set var="paginaAtual" value="${requestScope['javax.servlet.forward.request_uri']}"/>
+<c:if test="${not empty requestScope['javax.servlet.forward.query_string']}">
+    <c:set var="paginaAtual" value="${paginaAtual}?${requestScope['javax.servlet.forward.query_string']}"/>
+</c:if>
+
+<header class="barra">
+    <a href="${raiz}/loja" class="barra-marca">IUVe</a>
+    <form class="barra-busca" role="search" action="${raiz}/loja" method="get">
+        <label for="busca" class="visually-hidden">Buscar produtos</label>
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" class="form-control" id="busca" name="busca" value="<c:out value='${busca}'/>"
+               placeholder="O que você procura?" maxlength="100" autocomplete="off" aria-describedby="sugestoesBusca">
+        <div class="busca-sugestoes" id="sugestoesBusca" hidden>
+            <span class="busca-sugestoes-rosto" aria-hidden="true">:(</span>
+            <p class="mb-0">A funcionalidade de sugestões de busca ainda não foi implementada (e nem será).<br>Digite algo e aperte Enter para achar o que procura!</p>
+        </div>
+    </form>
+    <div class="barra-acoes">
+        <c:choose>
+            <c:when test="${not empty usuarioNav}">
+                <div class="dropdown">
+                    <button type="button" class="btn btn-usuario" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ph ph-user-circle" aria-hidden="true"></i>
+                        <span>Olá, <strong class="fw-semibold"><c:out value="${usuarioNav.primeiroNome}"/></strong></span>
+                        <i class="ph ph-caret-down" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu menu-usuario">
+                        <li><a class="dropdown-item menu-conta-item" href="${raiz}/minha-conta"><i class="ph ph-user" aria-hidden="true"></i>Minha conta</a></li>
+                        <li><a class="dropdown-item menu-conta-item" href="${raiz}/minha-conta/pedidos"><i class="ph ph-package" aria-hidden="true"></i>Meus pedidos</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="${raiz}/logout" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item menu-conta-item item-perigo"><i class="ph ph-sign-out" aria-hidden="true"></i>Sair da minha conta</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                <c:if test="${usuarioNav.admin}">
+                    <a href="${raiz}/admin/pedidos" class="atalho-barra atalho-admin" title="Administração">
+                        <i class="ph ph-gear" aria-hidden="true"></i><span class="visually-hidden">Administração</span></a>
+                </c:if>
+            </c:when>
+            <c:otherwise>
+                <form action="${raiz}/login" method="get" class="m-0">
+                    <input type="hidden" name="destino" value="<c:out value='${paginaAtual}'/>">
+                    <button type="submit" class="atalho-barra link-entrar"><i class="ph ph-user-circle" aria-hidden="true"></i>Entrar</button>
+                </form>
+            </c:otherwise>
+        </c:choose>
+        <button type="button" class="atalho-barra carrinho-atalho" data-bs-toggle="offcanvas" data-bs-target="#carrinhoLateral"
+                aria-controls="carrinhoLateral" data-vivo="carrinho-barra">
+            <i class="ph ph-shopping-cart" aria-hidden="true"></i>
+            <span><span class="some-no-celular">Carrinho </span><strong><fmt:formatNumber value="${carrinho.total}" type="currency"/></strong></span>
+        </button>
+    </div>
+</header>

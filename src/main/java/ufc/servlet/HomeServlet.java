@@ -9,7 +9,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-// home page (login and signup)
+/**
+ * Servlet da página inicial.
+ */
 @WebServlet("")
 public class HomeServlet extends HttpServlet {
 

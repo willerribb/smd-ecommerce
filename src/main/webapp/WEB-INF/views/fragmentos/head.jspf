@@ -1,12 +1,12 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- needs raiz and titulo. fonts and icons are loaded from adobe fonts, google fonts and font awesome --%>
+<%-- needs raiz and titulo, and the c and fmt taglibs --%>
+<fmt:setLocale value="pt_BR"/>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><c:out value="${titulo}"/> | IUVe</title>
-<link rel="stylesheet" href="https://use.typekit.net/ttd6irg.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap">
-<script src="https://kit.fontawesome.com/518629c732.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@1,700&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link href="${raiz}/css/styles.css" rel="stylesheet">
 <link href="${raiz}/css/iuve.css" rel="stylesheet">

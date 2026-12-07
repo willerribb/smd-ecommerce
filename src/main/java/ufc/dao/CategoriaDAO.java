@@ -9,11 +9,15 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DAO das categorias de produtos.
+ */
 public class CategoriaDAO {
 
-    // lists all categories in alphabetical order
     public List<Categoria> listar() {
-        String sql = "SELECT id, nome FROM categoria ORDER BY nome";
+        String sql = "SELECT c.id, c.nome, COUNT(p.id) AS produtos "
+                   + "FROM categoria c LEFT JOIN produto p ON p.categoria_id = c.id "
+                   + "GROUP BY c.id, c.nome ORDER BY c.nome";
         List<Categoria> categorias = new ArrayList<>();
 
         try (Connection conn = ConnectionFactory.getConnection();
@@ -21,7 +25,9 @@ public class CategoriaDAO {
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
-                categorias.add(mapear(rs));
+                Categoria categoria = mapear(rs);
+                categoria.setQuantidadeProdutos(rs.getInt("produtos"));
+                categorias.add(categoria);
             }
 
         } catch (SQLException e) {
@@ -30,7 +36,6 @@ public class CategoriaDAO {
         return categorias;
     }
 
-    // returns the category that matches the id, otherwise returns null
     public Categoria findById(int id) {
         String sql = "SELECT id, nome FROM categoria WHERE id = ?";
 
@@ -48,7 +53,6 @@ public class CategoriaDAO {
         }
     }
 
-    // inserts a new category, id provided by the db
     public boolean insert(Categoria categoria) {
         String sql = "INSERT INTO categoria (nome) VALUES (?)";
 
@@ -73,7 +77,6 @@ public class CategoriaDAO {
         }
     }
 
-    // renames a category
     public boolean update(Categoria categoria) {
         String sql = "UPDATE categoria SET nome = ? WHERE id = ?";
 
@@ -90,7 +93,6 @@ public class CategoriaDAO {
         }
     }
 
-    // a category with products can't be deleted, even if the products are inactive
     public ResultadoExclusao delete(int id) {
         if (temProdutos(id)) {
             return ResultadoExclusao.EM_USO;
@@ -110,7 +112,6 @@ public class CategoriaDAO {
         }
     }
 
-    // checks if a category has products (active or not)
     private boolean temProdutos(int id) {
         String sql = "SELECT 1 FROM produto WHERE categoria_id = ?";
 
@@ -128,8 +129,6 @@ public class CategoriaDAO {
         }
     }
 
-    // checks if there's another category with the same name, ignoring upper/lower case
-    // idIgnorado: the category being edited (0 for a new one)
     public boolean existeNome(String nome, int idIgnorado) {
         String sql = "SELECT 1 FROM categoria WHERE LOWER(nome) = LOWER(?) AND id <> ?";
 

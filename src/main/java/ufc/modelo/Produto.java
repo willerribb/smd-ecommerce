@@ -3,13 +3,16 @@ package ufc.modelo;
 import java.math.BigDecimal;
 
 
+/**
+ * Produto da loja.
+ */
 public class Produto {
 
     private int id;
     private String descricao;
     private BigDecimal preco;
     private int quantidade;     // quantidade em estoque
-    private String foto;        // caminho ou URL da imagem
+    private String foto;        // caminho ou url da imagem
     private Categoria categoria;
     private boolean ativo = true;
 

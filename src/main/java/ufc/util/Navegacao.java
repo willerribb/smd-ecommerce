@@ -2,13 +2,14 @@ package ufc.util;
 
 import javax.servlet.http.HttpServletRequest;
 
+/**
+ * Validação do destino depois do login.
+ */
 public final class Navegacao {
 
     private Navegacao() {
     }
 
-    // only goes back to a page of the site itself, otherwise goes to the store
-    // (so a link like /login?destino=https://site-falso.com doesn't take the user to another site)
     public static String destinoSeguro(HttpServletRequest request, String destino) {
         String raiz = request.getContextPath();
         if (destino != null

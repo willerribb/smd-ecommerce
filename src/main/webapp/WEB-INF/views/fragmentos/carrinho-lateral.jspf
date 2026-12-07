@@ -1,0 +1,45 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- side cart, opened by the cart button of the top bar. needs carrinho and paginaAtual --%>
+<aside class="offcanvas offcanvas-end carrinho-lateral" tabindex="-1" id="carrinhoLateral" aria-labelledby="tituloCarrinhoLateral"
+       data-vivo="carrinho-lateral">
+    <div class="offcanvas-header d-block pb-0">
+        <h2 class="offcanvas-title h3 mb-0" id="tituloCarrinhoLateral">Meu carrinho</h2>
+        <p class="texto-apoio mb-0">
+            ${carrinho.quantidadeTotal} ${carrinho.quantidadeTotal == 1 ? 'item' : 'itens'}
+        </p>
+    </div>
+    <div class="offcanvas-body">
+        <div data-avisos-carrinho></div>
+        <c:choose>
+            <c:when test="${carrinho.vazio}">
+                <p class="texto-apoio">Seu carrinho está vazio.</p>
+            </c:when>
+            <c:otherwise>
+                <ul class="carrinho-lista">
+                    <c:forEach var="item" items="${carrinho.itens}">
+                        <li class="carrinho-item">
+                            <c:set var="produtoMiniatura" value="${item.produto}"/>
+                            <c:set var="classeMiniatura" value="miniatura-media"/>
+                            <%@ include file="/WEB-INF/views/fragmentos/miniatura.jspf" %>
+                            <div class="carrinho-item-info">
+                                <span class="small"><c:out value="${item.produto.descricao}"/></span>
+                                <strong><fmt:formatNumber value="${item.preco}" type="currency"/></strong>
+                            </div>
+                            <%@ include file="/WEB-INF/views/fragmentos/quantidade.jspf" %>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </div>
+    <div class="p-3 pt-0">
+        <div class="linha-total border-top pt-3 mb-3">
+            <span>Subtotal</span>
+            <strong class="fs-5"><fmt:formatNumber value="${carrinho.total}" type="currency"/></strong>
+        </div>
+        <div class="d-grid gap-2">
+            <a href="${raiz}/carrinho" class="btn btn-escuro btn-lg">Ir para o carrinho</a>
+            <button type="button" class="btn btn-contorno btn-lg" data-bs-dismiss="offcanvas">Continuar comprando</button>
+        </div>
+    </div>
+</aside>

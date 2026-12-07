@@ -15,7 +15,9 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-// login from the home page or from the navbar dropdown
+/**
+ * Servlet do login.
+ */
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
@@ -28,7 +30,12 @@ public class LoginServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/loja");
             return;
         }
-        Sessao.abrirPainel(request, "login", null, null, null);
+        Map<String, String> valores = new HashMap<>();
+        String destino = request.getParameter("destino");
+        if (destino != null) {
+            valores.put("destino", Navegacao.destinoSeguro(request, destino));
+        }
+        Sessao.abrirPainel(request, "login", null, null, valores);
         response.sendRedirect(request.getContextPath() + "/");
     }
 

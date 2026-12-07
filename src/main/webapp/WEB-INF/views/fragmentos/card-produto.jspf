@@ -1,0 +1,35 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- store card. needs produto, carrinho and paginaAtual. a product already in the cart opens the side cart --%>
+<li>
+    <article class="produto">
+        <c:choose>
+            <c:when test="${not empty produto.foto}">
+                <img src="${raiz}/<c:out value='${produto.foto}'/>" alt="" class="produto-foto" loading="lazy">
+            </c:when>
+            <c:otherwise>
+                <div class="produto-foto produto-sem-foto" aria-hidden="true"><i class="ph ph-image"></i></div>
+            </c:otherwise>
+        </c:choose>
+        <h3 class="produto-nome"><c:out value="${produto.descricao}"/></h3>
+        <p class="produto-preco"><fmt:formatNumber value="${produto.preco}" type="currency"/></p>
+        <div data-vivo="produto-${produto.id}">
+        <c:choose>
+            <c:when test="${carrinho.contem(produto.id)}">
+                <button type="button" class="btn btn-suave" data-bs-toggle="offcanvas" data-bs-target="#carrinhoLateral">
+                    <i class="ph ph-check" aria-hidden="true"></i><span>No carrinho<span class="visually-hidden">: <c:out value="${produto.descricao}"/></span></span>
+                </button>
+            </c:when>
+            <c:otherwise>
+                <form action="${raiz}/carrinho" method="post" class="m-0" data-carrinho>
+                    <input type="hidden" name="acao" value="adicionar">
+                    <input type="hidden" name="id" value="${produto.id}">
+                    <input type="hidden" name="destino" value="<c:out value='${paginaAtual}'/>">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ph ph-plus" aria-hidden="true"></i><span>Adicionar<span class="some-no-celular"> ao carrinho</span><span class="visually-hidden">: <c:out value="${produto.descricao}"/></span></span>
+                    </button>
+                </form>
+            </c:otherwise>
+        </c:choose>
+        </div>
+    </article>
+</li>

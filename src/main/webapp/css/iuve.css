@@ -11,7 +11,6 @@
     --iuve-superficie-escura: #e9e7ed;
     --iuve-sem-foto: #ededed;
     --iuve-borda: #e3e2e5;
-    /* the gray of the figma screens (#8b8b8b) fails contrast on the gray panels */
     --iuve-texto-apoio: #6b6873;
     --iuve-verde: #20794a;
     --iuve-perigo: #b31818;
@@ -232,9 +231,21 @@ a {
     color: var(--iuve-texto-apoio);
 }
 
-/* the error message already says the same */
-.was-validated div:has(> .form-control:invalid) + .form-text {
+.was-validated div:has(> .form-control:invalid) + .form-text,
+.was-validated .form-control:invalid ~ .form-text {
     display: none;
+}
+
+.botao-campo {
+    min-height: var(--iuve-altura-campo);
+}
+
+.formulario-conta {
+    max-width: 40rem;
+}
+
+.campo-tabela {
+    max-width: 20rem;
 }
 
 .form-check-input:checked {
@@ -252,7 +263,7 @@ a {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23b31818'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23b31818' stroke='none'/%3e%3c/svg%3e");
 }
 
-/* icon on the left of the field */
+
 .campo-icone {
     position: relative;
 }
@@ -278,7 +289,6 @@ a {
 }
 
 .campo-senha > .form-control {
-    /* !important because bootstrap's validation rules also change the padding and the background */
     padding-right: 2.75rem !important;
     background-image: none !important;
 }
@@ -323,12 +333,25 @@ a {
     background: var(--iuve-superficie);
     border: 1px solid var(--iuve-borda);
     border-radius: 3rem;
-    padding: 1.25rem 2.5rem 1.25rem 1.25rem;
+    padding: 1.25rem 1.75rem 1.25rem 1.25rem;
     margin-bottom: 2.5rem;
 }
 
+.barra-marca {
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: var(--iuve-preto);
+    text-decoration: none;
+    padding-left: 0.75rem;
+}
+
+.barra-marca:hover {
+    color: var(--iuve-violeta);
+}
+
 .barra-busca {
-    flex: 999 1 26rem;
+    flex: 999 1 18rem;
     position: relative;
 }
 
@@ -349,12 +372,41 @@ a {
     font-size: 1.0625rem;
 }
 
+.busca-sugestoes {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: #fff;
+    border: 1px solid var(--iuve-borda);
+    border-radius: 1rem;
+    box-shadow: 0 0.75rem 2rem rgba(23, 19, 29, 0.12);
+    color: var(--iuve-texto-apoio);
+}
+
+.busca-sugestoes[hidden] {
+    display: none;
+}
+
+.busca-sugestoes-rosto {
+    flex: none;
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--iuve-violeta);
+}
+
 .barra-acoes {
     flex: 1 0 auto;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 2.5rem;
+    gap: 1rem;
 }
 
 .btn-usuario {
@@ -364,7 +416,7 @@ a {
     --bs-btn-active-color: #fff;
     --bs-btn-active-bg: var(--iuve-violeta);
     --bs-btn-border-radius: 3rem;
-    --bs-btn-padding-x: 0.75rem;
+    padding: 0.75rem 1rem;
     --bs-btn-font-size: 1.0625rem;
     --bs-btn-font-weight: 400;
     min-height: 2.75rem;
@@ -393,45 +445,44 @@ a {
 .menu-usuario {
     --bs-dropdown-border-color: var(--iuve-borda);
     --bs-dropdown-border-radius: 1rem;
-    --bs-dropdown-padding-y: 0.5rem;
+    --bs-dropdown-padding-x: 0.5rem;
+    --bs-dropdown-padding-y: 0.375rem;
     --bs-dropdown-link-active-bg: var(--iuve-lilas-claro);
     --bs-dropdown-link-active-color: var(--iuve-preto);
-    --bs-dropdown-link-hover-bg: var(--iuve-superficie);
-    --bs-dropdown-item-padding-x: 1.125rem;
-    --bs-dropdown-item-padding-y: 0.5rem;
+    --bs-dropdown-link-hover-bg: var(--iuve-superficie-escura);
     min-width: 14rem;
     box-shadow: 0 0.75rem 2rem rgba(23, 19, 29, 0.12);
 }
 
-.menu-usuario .dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-size: 0.9375rem;
-}
-
-.menu-usuario .item-perigo {
-    color: var(--iuve-perigo);
-}
-
-.menu-usuario .item-perigo:hover {
-    color: var(--iuve-perigo-escuro);
-    background: #fbeaea;
-}
-
-.link-entrar,
-.carrinho-atalho {
+.atalho-barra {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
     min-height: 2.75rem;
-    padding: 0;
+    padding: 0.75rem 1rem;
     border: 0;
+    border-radius: 3rem;
     background: none;
     color: var(--iuve-preto);
     text-decoration: none;
     font-size: 1.0625rem;
     font-weight: 600;
+    transition: background-color 0.15s ease-in-out;
+    &.atalho-admin { padding: 0.75rem !important; }
+}
+
+.atalho-barra:hover {
+    background: var(--iuve-superficie-escura);
+    color: var(--iuve-preto);
+}
+
+.atalho-barra:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(107, 44, 245, 0.5);
+}
+
+.atalho-admin > .ph {
+    font-size: 1.875rem;
 }
 
 .link-entrar > .ph {
@@ -453,9 +504,9 @@ a {
     line-height: 1.15;
 }
 
-.link-entrar:hover,
-.carrinho-atalho:hover {
-    color: var(--iuve-violeta);
+/* wrapper of the page messages */
+.mensagens {
+    display: contents;
 }
 
 /* gray panels */
@@ -496,7 +547,7 @@ a {
 /* store cards */
 .grade-produtos {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
     gap: 1.75rem;
     list-style: none;
     margin: 0;
@@ -562,6 +613,7 @@ a {
 
 .vazio-titulo {
     font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+    font-weight: 600;
     line-height: 0.92;
     letter-spacing: -0.045em;
     color: var(--iuve-violeta);
@@ -604,7 +656,7 @@ a {
         padding-right: max(2rem, 19.8vw);
     }
 
-    /* the lilac circle: center 5.2vw from the left edge, radius 57vw, like the figma screens */
+    /* the lilac circle */
     .entrada::before {
         content: "";
         position: absolute;
@@ -736,7 +788,9 @@ a {
 }
 
 .menu-conta .item-perigo,
-.menu-conta .item-perigo:hover {
+.menu-conta .item-perigo:hover,
+.menu-usuario .item-perigo,
+.menu-usuario .item-perigo:hover {
     color: var(--iuve-perigo);
 }
 
@@ -848,6 +902,14 @@ a {
     box-shadow: 0 0 0 0.25rem var(--bs-focus-ring-color);
 }
 
+.foto-produto:has(.is-invalid) .invalid-feedback {
+    display: block;
+}
+
+.campos-produto {
+    flex-basis: 20rem;
+}
+
 .foto-produto:has(#removerFoto:checked) .foto-previa {
     opacity: 0.35;
 }
@@ -894,12 +956,6 @@ a {
     border: 1px solid var(--iuve-borda);
     border-radius: 0.875rem;
     overflow-x: auto;
-}
-
-.barra-proporcao {
-    height: 0.75rem;
-    border-radius: 0.375rem;
-    background: var(--iuve-violeta);
 }
 
 /* segmented control (reports, active and inactive products) */
@@ -1023,6 +1079,10 @@ a {
     font-weight: 600;
 }
 
+.resumo-pedido {
+    max-width: 32.5rem;
+}
+
 .linha-total {
     display: flex;
     justify-content: space-between;
@@ -1144,7 +1204,7 @@ a {
         --bs-btn-padding-x: 0.5rem;
     }
 
-    /* "+ Adicionar ao carrinho" doesn't fit: keeps "+ Adicionar" visible and the rest for screen readers */
+    /* only "+ Adicionar" is visible */
     .some-no-celular {
         position: absolute;
         width: 1px;

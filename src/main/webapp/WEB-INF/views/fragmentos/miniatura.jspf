@@ -1,0 +1,11 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- product thumbnail, or a gray square for products without a photo.
+     needs produtoMiniatura (the product) and classeMiniatura (size: miniatura-media, miniatura-grande...) --%>
+<c:choose>
+    <c:when test="${not empty produtoMiniatura.foto}">
+        <img src="${raiz}/<c:out value='${produtoMiniatura.foto}'/>" alt="" class="miniatura ${classeMiniatura}" loading="lazy">
+    </c:when>
+    <c:otherwise>
+        <span class="miniatura ${classeMiniatura} miniatura-vazia" aria-hidden="true"><i class="ph ph-image"></i></span>
+    </c:otherwise>
+</c:choose>

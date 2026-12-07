@@ -1,0 +1,37 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- items of an order with the prices of the day of the purchase. needs pedido --%>
+<div class="caixa-tabela">
+    <table class="table tabela">
+        <thead>
+        <tr>
+            <th scope="col">Produto</th>
+            <th scope="col" class="text-end">Preço</th>
+            <th scope="col" class="text-end">Qtd.</th>
+            <th scope="col" class="text-end">Subtotal</th>
+        </tr>
+        </thead>
+        <tbody>
+        <c:forEach var="item" items="${pedido.itens}">
+            <tr>
+                <td>
+                    <span class="d-flex align-items-center gap-3">
+                        <c:set var="produtoMiniatura" value="${item.produto}"/>
+                        <c:set var="classeMiniatura" value="miniatura-media"/>
+                        <%@ include file="/WEB-INF/views/fragmentos/miniatura.jspf" %>
+                        <c:out value="${item.produto.descricao}"/>
+                    </span>
+                </td>
+                <td class="text-end text-nowrap"><fmt:formatNumber value="${item.preco}" type="currency"/></td>
+                <td class="text-end">${item.quantidade}</td>
+                <td class="text-end text-nowrap"><fmt:formatNumber value="${item.subtotal}" type="currency"/></td>
+            </tr>
+        </c:forEach>
+        </tbody>
+        <tfoot>
+        <tr>
+            <td colspan="3" class="text-end">Total</td>
+            <td class="text-end text-nowrap fs-5"><fmt:formatNumber value="${pedido.total}" type="currency"/></td>
+        </tr>
+        </tfoot>
+    </table>
+</div>

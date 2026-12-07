@@ -11,7 +11,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-// serves the product photos (/fotos/<uuid>.jpg)
+/**
+ * Servlet que entrega as fotos dos produtos.
+ */
 @WebServlet("/fotos/*")
 public class FotoServlet extends HttpServlet {
 

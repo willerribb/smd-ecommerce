@@ -1,7 +1,12 @@
 package ufc.modelo;
 
+import ufc.util.Endereco;
+
 import java.io.Serializable;
 
+/**
+ * Usuário do sistema, cliente ou administrador.
+ */
 public class Usuario implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -9,7 +14,7 @@ public class Usuario implements Serializable {
     private int id;
     private String nome;
     private String login;
-    private String senha;      // bcrypt hash
+    private String senha;
     private String email;
     private String endereco;
     private boolean admin;
@@ -91,6 +96,11 @@ public class Usuario implements Serializable {
 
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    // inventei de querer fazer uma página de cadastro bonitinha e isso daqui é necessário pra que eu mantenha o banco com só uma coluna pro endereço
+    public Endereco getEnderecoPartes() {
+        return Endereco.separar(endereco);
     }
 
     public boolean isAdmin() {

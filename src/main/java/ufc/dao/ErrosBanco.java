@@ -2,7 +2,9 @@ package ufc.dao;
 
 import java.sql.SQLException;
 
-// prints db errors to the console, used by all the DAOs
+/**
+ * Registro dos erros de banco dos DAOs.
+ */
 final class ErrosBanco {
 
     private ErrosBanco() {

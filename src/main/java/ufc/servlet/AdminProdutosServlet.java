@@ -5,6 +5,7 @@ import ufc.dao.ProdutoDAO;
 import ufc.modelo.Categoria;
 import ufc.modelo.Produto;
 import ufc.util.Fotos;
+import ufc.util.Numeros;
 import ufc.util.Sessao;
 import ufc.util.ValidadorUsuario;
 
@@ -19,15 +20,17 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.regex.Pattern;
 
-// admin product CRUD: form on top, active and inactive lists below
+/**
+ * Servlet do cadastro de produtos.
+ */
 @WebServlet("/admin/produtos")
-// tomcat upload size limit
+// tomcat também tem limites de tamanho
 @MultipartConfig(fileSizeThreshold = 1024 * 1024, maxFileSize = 10 * 1024 * 1024, maxRequestSize = 11 * 1024 * 1024)
 public class AdminProdutosServlet extends HttpServlet {
 
     private static final String PAGINA = "/WEB-INF/views/admin/produtos.jsp";
-    private static final int TAMANHO_MAXIMO_DESCRICAO = 255; // same size as the db column
-    // used by lerPreco
+    private static final int TAMANHO_MAXIMO_DESCRICAO = 255;
+
     private static final Pattern MILHAR_COM_PONTO = Pattern.compile("\\d{1,3}(\\.\\d{3})+");
     private static final Pattern NUMERO_COM_CENTAVOS = Pattern.compile("\\d+(\\.\\d{1,2})?");
     private static final BigDecimal PRECO_MAXIMO = new BigDecimal("99999999.99"); // NUMERIC(10,2)
@@ -41,7 +44,7 @@ public class AdminProdutosServlet extends HttpServlet {
 
         String editar = request.getParameter("editar");
         if (editar != null) {
-            Produto produto = produtoDAO.findById(lerInteiro(editar));
+            Produto produto = produtoDAO.findById(Numeros.lerInteiro(editar));
             if (produto == null) {
                 Sessao.definirMensagem(request, "warning", "Produto não encontrado.");
                 response.sendRedirect(request.getContextPath() + "/admin/produtos");
@@ -58,7 +61,6 @@ public class AdminProdutosServlet extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        // only the save form is multipart. getParts() throws an exception if the upload is over the tomcat limit, and then the whole form can't be read
         if (ehMultipart(request)) {
             try {
                 request.getParts();
@@ -85,7 +87,7 @@ public class AdminProdutosServlet extends HttpServlet {
     private void salvar(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        int id = lerInteiro(request.getParameter("id")); // 0 = produto novo
+        int id = Numeros.lerInteiro(request.getParameter("id"));
         Produto atual = null;
         if (id > 0) {
             atual = produtoDAO.findById(id);
@@ -99,13 +101,13 @@ public class AdminProdutosServlet extends HttpServlet {
         String descricao = ValidadorUsuario.limpar(request.getParameter("descricao"));
         String textoPreco = ValidadorUsuario.limpar(request.getParameter("preco"));
         String textoQuantidade = ValidadorUsuario.limpar(request.getParameter("quantidade"));
-        Categoria categoria = categoriaDAO.findById(lerInteiro(request.getParameter("categoria")));
+        Categoria categoria = categoriaDAO.findById(Numeros.lerInteiro(request.getParameter("categoria")));
         boolean removerFoto = request.getParameter("removerFoto") != null;
         Part parteFoto = ehMultipart(request) ? request.getPart("foto") : null;
 
         String erro = null;
         BigDecimal preco = lerPreco(textoPreco);
-        int quantidade = lerInteiro(textoQuantidade, -1);
+        int quantidade = Numeros.lerInteiro(textoQuantidade, -1);
 
         if (ValidadorUsuario.vazio(descricao)) {
             erro = "Informe a descrição do produto.";
@@ -130,7 +132,6 @@ public class AdminProdutosServlet extends HttpServlet {
             }
         }
 
-        // saves the photo first, then the product
         String fotoNova = null;
         if (erro == null && extensao != null) {
             try {
@@ -148,21 +149,18 @@ public class AdminProdutosServlet extends HttpServlet {
             produto = new Produto(id, descricao, preco, quantidade, foto, categoria);
             boolean salvou = (id == 0) ? produtoDAO.insert(produto) : produtoDAO.update(produto);
             if (!salvou) {
-                Fotos.excluir(fotoNova); // the product wasn't saved, so the new photo isn't needed
+                Fotos.excluir(fotoNova);
                 erro = "Não foi possível salvar agora. Tente novamente em alguns minutos.";
             }
         }
 
         if (erro != null) {
-            // forward keeps what was typed (the jsp reads it from ${param}).
-            // the chosen file is lost, a file input can't be filled again
             request.setAttribute("erro", erro);
             request.setAttribute("produtoEditado", atual);
             mostrarPagina(request, response);
             return;
         }
 
-        // the old photo is only deleted after the product is updated
         if (fotoAnterior != null && !fotoAnterior.equals(produto.getFoto())) {
             Fotos.excluir(fotoAnterior);
         }
@@ -174,7 +172,7 @@ public class AdminProdutosServlet extends HttpServlet {
     }
 
     private void excluir(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        Produto produto = produtoDAO.findById(lerInteiro(request.getParameter("id")));
+        Produto produto = produtoDAO.findById(Numeros.lerInteiro(request.getParameter("id")));
         if (produto == null) {
             Sessao.definirMensagem(request, "danger",
                     "Não foi possível excluir o produto. Atualize a página e tente novamente.");
@@ -188,10 +186,9 @@ public class AdminProdutosServlet extends HttpServlet {
                 Sessao.definirMensagem(request, "success", "Produto excluído.");
                 break;
             case DESATIVADO:
-                // keeps the photo, the product can be reactivated
                 Sessao.definirMensagem(request, "info",
-                        "\"" + produto.getDescricao() + "\" já aparece em compras, então saiu da loja "
-                      + "mas continua no histórico. Ele está em \"Inativos\", onde pode ser reativado.");
+                        "\"" + produto.getDescricao() + "\" não pode ser removido, pois já aparece em compras. "
+                      + "O produto foi inativado e pode ser encontrado na aba \"Inativos\".");
                 break;
             default:
                 Sessao.definirMensagem(request, "danger",
@@ -201,13 +198,9 @@ public class AdminProdutosServlet extends HttpServlet {
     }
 
     private void reativar(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        Produto produto = produtoDAO.findById(lerInteiro(request.getParameter("id")));
+        Produto produto = produtoDAO.findById(Numeros.lerInteiro(request.getParameter("id")));
         if (produto != null && produtoDAO.reativar(produto.getId())) {
-            String texto = "\"" + produto.getDescricao() + "\" voltou para a loja.";
-            if (produto.getQuantidade() == 0) {
-                texto += " Ele só aparece na vitrine quando tiver estoque.";
-            }
-            Sessao.definirMensagem(request, "success", texto);
+            Sessao.definirMensagem(request, "success", "\"" + produto.getDescricao() + "\" voltou para a loja.");
         } else {
             Sessao.definirMensagem(request, "danger",
                     "Não foi possível reativar o produto. Atualize a página e tente novamente.");
@@ -241,23 +234,10 @@ public class AdminProdutosServlet extends HttpServlet {
         } else {
             normalizado = limpo;
         }
-        // blocks things like "1e5" or "-3", that BigDecimal would accept
+
         if (!NUMERO_COM_CENTAVOS.matcher(normalizado).matches()) {
             return null;
         }
         return new BigDecimal(normalizado);
-    }
-
-    // anything that isn't a number becomes 0
-    private int lerInteiro(String valor) {
-        return lerInteiro(valor, 0);
-    }
-
-    private int lerInteiro(String valor, int seInvalido) {
-        try {
-            return valor == null ? seInvalido : Integer.parseInt(valor.trim());
-        } catch (NumberFormatException e) {
-            return seInvalido;
-        }
     }
 }

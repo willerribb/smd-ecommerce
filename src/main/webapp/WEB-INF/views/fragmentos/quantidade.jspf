@@ -1,0 +1,26 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- quantity buttons of a cart item (cart page and side cart). needs item and paginaAtual.
+     with 1 unit, the minus becomes the trash can --%>
+<form action="${raiz}/carrinho" method="post" class="quantidade" data-carrinho aria-label="Quantidade de <c:out value='${item.produto.descricao}'/>">
+    <input type="hidden" name="id" value="${item.produto.id}">
+    <input type="hidden" name="destino" value="<c:out value='${paginaAtual}'/>">
+    <c:choose>
+        <c:when test="${item.quantidade == 1}">
+            <button type="submit" name="acao" value="remover" class="btn btn-remover"
+                    aria-label="Remover <c:out value='${item.produto.descricao}'/>">
+                <i class="ph ph-trash" aria-hidden="true"></i>
+            </button>
+        </c:when>
+        <c:otherwise>
+            <button type="submit" name="acao" value="diminuir" class="btn"
+                    aria-label="Diminuir a quantidade de <c:out value='${item.produto.descricao}'/>">
+                <i class="ph ph-minus" aria-hidden="true"></i>
+            </button>
+        </c:otherwise>
+    </c:choose>
+    <output>${item.quantidade}</output>
+    <button type="submit" name="acao" value="aumentar" class="btn"
+            aria-label="Aumentar a quantidade de <c:out value='${item.produto.descricao}'/>">
+        <i class="ph ph-plus" aria-hidden="true"></i>
+    </button>
+</form>

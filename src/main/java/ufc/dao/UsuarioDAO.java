@@ -9,11 +9,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.UUID;
 
+/**
+ * DAO dos usuários.
+ */
 public class UsuarioDAO {
 
     private static final String COLUNAS = "id, nome, login, senha, email, endereco, admin, ativo";
 
-    // inserts a new user, id provided by the db
     public boolean insert(Usuario usuario) {
 
         String sql = "INSERT INTO usuario (nome, login, senha, email, endereco, admin) "
@@ -24,7 +26,7 @@ public class UsuarioDAO {
 
             stmt.setString(1, usuario.getNome());
             stmt.setString(2, usuario.getLogin());
-            stmt.setString(3, Senha.generateHash(usuario.getSenha())); //generates the hash
+            stmt.setString(3, Senha.generateHash(usuario.getSenha()));
             stmt.setString(4, usuario.getEmail());
             stmt.setString(5, usuario.getEndereco());
             stmt.setBoolean(6, usuario.isAdmin());
@@ -46,7 +48,7 @@ public class UsuarioDAO {
         }
     }
 
-    // updates a given active user's data. for password changing, we have a separate method.
+    // atualiza o perfil do usuario
     public boolean update(Usuario usuario) {
         String sql = "UPDATE usuario SET nome = ?, login = ?, email = ?, endereco = ?, admin = ? "
                    + "WHERE id = ? AND ativo";
@@ -69,7 +71,7 @@ public class UsuarioDAO {
         }
     }
 
-    // changes an active user's password
+    // atualiza a senha do usuario
     public boolean changePassword(int id, String novaSenha) {
         String sql = "UPDATE usuario SET senha = ? WHERE id = ? AND ativo";
 
@@ -86,8 +88,7 @@ public class UsuarioDAO {
         }
     }
 
-    // this method is responsible for deleting a user account, according to best practices and respecting LGPD
-    // the profile is flagged as inactive and personal data is anonymized
+    // desativa a conta de usuário
     public boolean deleteUser(int id) {
         String sql = "UPDATE usuario SET ativo = FALSE, nome = 'Usuário excluído', "
                    + "login = 'excluido#' || id, email = 'excluido#' || id, "
@@ -107,8 +108,7 @@ public class UsuarioDAO {
         }
     }
 
-    // returns the user that matches the id, otherwise returns null
-    // inactive or deleted accounts still show up
+    // encontra o usuário pelo id
     public Usuario findById(int id) {
         String sql = "SELECT " + COLUNAS + " FROM usuario WHERE id = ?";
 
@@ -126,7 +126,7 @@ public class UsuarioDAO {
         }
     }
 
-    // returns the user that matches the login (only active users), ignoring upper/lower case
+    // encontra o usuário pelo login
     public Usuario findByLogin(String login) {
         String sql = "SELECT " + COLUNAS + " FROM usuario WHERE LOWER(login) = LOWER(?) AND ativo";
 
@@ -144,7 +144,6 @@ public class UsuarioDAO {
         }
     }
 
-    // logs in/authenticates the user whose login information is correct and has an active account, otherwise returns null
     public Usuario authenticate(String login, String senha) {
         Usuario usuario = findByLogin(login);
         if (usuario != null && usuario.isAtivo() && Senha.match(senha, usuario.getSenha())) {
@@ -153,7 +152,6 @@ public class UsuarioDAO {
         return null;
     }
 
-    // counts the active admins, so the last one can't delete his own account
     public int contarAdminsAtivos() {
         String sql = "SELECT COUNT(*) FROM usuario WHERE admin AND ativo";
 
@@ -165,31 +163,26 @@ public class UsuarioDAO {
 
         } catch (SQLException e) {
             ErrosBanco.registrar("UsuarioDAO.contarAdminsAtivos", e);
-            return 0; // on error, 0 makes the servlet refuse the delete
+            return 0;
         }
     }
 
-    // during user creation, checks if a username is already in use
     public boolean existeLogin(String login) {
         return existeLogin(login, 0);
     }
 
-    // during profile edit, checks if a username is already in use (upper/lower case doesn't matter)
     public boolean existeLogin(String login, int idIgnorado) {
         return existe("SELECT 1 FROM usuario WHERE LOWER(login) = LOWER(?) AND id <> ?", login, idIgnorado);
     }
 
-    // during user creation, checks if an email is already in use
     public boolean existeEmail(String email) {
         return existeEmail(email, 0);
     }
 
-    // during profile edit, checks if an email is already in use
     public boolean existeEmail(String email, int idIgnorado) {
         return existe("SELECT 1 FROM usuario WHERE email = ? AND id <> ?", email, idIgnorado);
     }
 
-    // does an sql search for user data
     private boolean existe(String sql, String valor, int idIgnorado) {
         try (Connection conn = ConnectionFactory.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {

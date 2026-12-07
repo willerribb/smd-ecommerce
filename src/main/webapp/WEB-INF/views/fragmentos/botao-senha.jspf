@@ -2,6 +2,6 @@
 <%-- show/hide password button. goes inside .campo-senha, right after the input, with campoSenha = the input id --%>
 <button type="button" class="btn btn-senha"
         data-mostrar-senha="${campoSenha}" aria-label="Mostrar senha" aria-pressed="false">
-    <i class="fa fa-eye fa-fw icone-mostrar" aria-hidden="true"></i>
-    <i class="fa fa-eye-slash fa-fw icone-ocultar" aria-hidden="true"></i>
+    <i class="ph ph-eye icone-mostrar" aria-hidden="true"></i>
+    <i class="ph ph-eye-slash icone-ocultar" aria-hidden="true"></i>
 </button>

@@ -1,13 +1,15 @@
 package ufc.dao;
 
-// result of a delete. a boolean isn't enough here, each case shows a different message to the admin
+/**
+ * Resultado da exclusão de uma categoria ou de um produto.
+ */
 public enum ResultadoExclusao {
 
-    EXCLUIDO, // removed from the db
+    EXCLUIDO,
 
-    DESATIVADO, // product that was already sold, only leaves the store
+    DESATIVADO,
 
-    EM_USO, // category that still has products
+    EM_USO,
 
-    FALHOU // not found or db error
+    FALHOU
 }

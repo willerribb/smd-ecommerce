@@ -1,0 +1,10 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- "Confirmado" or "Cancelado" of an order. needs pedidoSituacao --%>
+<c:choose>
+    <c:when test="${pedidoSituacao.cancelada}">
+        <span class="situacao situacao-cancelado"><i class="ph ph-x" aria-hidden="true"></i>Cancelado</span>
+    </c:when>
+    <c:otherwise>
+        <span class="situacao situacao-confirmado"><i class="ph ph-check" aria-hidden="true"></i>Confirmado</span>
+    </c:otherwise>
+</c:choose>

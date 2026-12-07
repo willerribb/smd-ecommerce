@@ -7,6 +7,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+/**
+ * Fábrica de conexões com o banco de dados.
+ */
 public class ConnectionFactory {
 
     private static final String URL;

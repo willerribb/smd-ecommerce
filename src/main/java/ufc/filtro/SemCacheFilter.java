@@ -11,8 +11,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-// no-store on every page, so the back button doesn't show the user still logged in after logout.
-// css, js and images don't change with the login, so they can stay in the cache
+/**
+ * Filtro que impede o navegador de guardar as páginas em cache.
+ */
 @WebFilter("/*")
 public class SemCacheFilter implements Filter {
 

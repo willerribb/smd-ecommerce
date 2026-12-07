@@ -9,18 +9,15 @@ import java.nio.file.Paths;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-// product photos: checks, saves and deletes the files.
-// they're saved outside the project (the target folder is wiped on every build),
-// in the IUVE_FOTOS folder or in "iuve-fotos" inside the user's home folder.
-// the db keeps "fotos/<uuid>.<ext>" and the FotoServlet serves them
+/**
+ * Gravação e exclusão das fotos dos produtos.
+ */
 public final class Fotos {
 
     public static final String PREFIXO = "fotos/";
 
     public static final long TAMANHO_MAXIMO = 2 * 1024 * 1024; // 2 MB
 
-    // only names created by the system itself (uuid + extension) are accepted,
-    // so something like /fotos/../../senhas.txt doesn't work
     public static final Pattern NOME_VALIDO = Pattern.compile(
             "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)");
 
@@ -35,13 +32,12 @@ public final class Fotos {
         return Paths.get(System.getProperty("user.home"), "iuve-fotos");
     }
 
-    // an empty file input also comes as a Part, with size 0
     public static boolean enviada(Part parte) {
         return parte != null && parte.getSize() > 0;
     }
 
-    // checks the first bytes of the file to find out the image type, since the file name
-    // and the content type can be faked. returns "jpg", "png", "webp" or null
+    // descobre o tipo do arquivo independente da extensão pelos bytes do header (o magic number)
+    // se eu enviasse um arquivo aleatório com a extensão falsa, dava merda
     public static String extensao(Part parte) throws IOException {
         byte[] b = new byte[12];
         int lidos;
@@ -62,7 +58,6 @@ public final class Fotos {
         return null;
     }
 
-    // saves the photo with a random name and returns the path to be stored in the db
     public static String salvar(Part parte, String extensao) throws IOException {
         Path pasta = pasta();
         Files.createDirectories(pasta);
@@ -73,7 +68,6 @@ public final class Fotos {
         return PREFIXO + nome;
     }
 
-    // deletes the file of a photo uploaded by the site (paths that don't start with "fotos/" are ignored)
     public static void excluir(String caminho) {
         if (caminho == null || !caminho.startsWith(PREFIXO)) {
             return;
@@ -85,7 +79,6 @@ public final class Fotos {
         try {
             Files.deleteIfExists(pasta().resolve(nome));
         } catch (IOException e) {
-            // the product was already saved, so we just log it
             System.err.println("Não foi possível apagar a foto " + caminho + ": " + e.getMessage());
         }
     }

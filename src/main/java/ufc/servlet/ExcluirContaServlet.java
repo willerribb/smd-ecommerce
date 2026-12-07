@@ -12,6 +12,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+/**
+ * Servlet da exclusão de conta.
+ */
 @WebServlet("/minha-conta/excluir")
 public class ExcluirContaServlet extends HttpServlet {
 
@@ -20,7 +23,7 @@ public class ExcluirContaServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.sendRedirect(request.getContextPath() + "/minha-conta");
+        response.sendRedirect(request.getContextPath() + "/minha-conta/dados");
     }
 
     @Override
@@ -34,7 +37,7 @@ public class ExcluirContaServlet extends HttpServlet {
 
         String erro = null;
         if (logado.isAdmin() && usuarioDAO.contarAdminsAtivos() <= 1) {
-            erro = MinhaContaServlet.AVISO_ULTIMO_ADMIN;
+            erro = AtualizarDadosServlet.AVISO_ULTIMO_ADMIN;
         } else if (ValidadorUsuario.vazio(senha) || usuarioDAO.authenticate(logado.getLogin(), senha) == null) {
             erro = "A senha informada está incorreta. Sua conta não foi excluída.";
         } else if (!usuarioDAO.deleteUser(logado.getId())) {
@@ -42,7 +45,7 @@ public class ExcluirContaServlet extends HttpServlet {
         }
 
         if (erro != null) {
-            MinhaContaServlet.mostrarErro(request, response, "excluir", erro);
+            AtualizarDadosServlet.mostrarErro(request, response, "excluir", erro);
             return;
         }
 

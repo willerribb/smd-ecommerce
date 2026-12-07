@@ -2,6 +2,7 @@ package ufc.servlet;
 
 import ufc.dao.CategoriaDAO;
 import ufc.modelo.Categoria;
+import ufc.util.Numeros;
 import ufc.util.Sessao;
 import ufc.util.ValidadorUsuario;
 
@@ -12,12 +13,14 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-// admin category CRUD: form and list in the same page, the action comes in the "acao" parameter
+/**
+ * Servlet do cadastro de categorias.
+ */
 @WebServlet("/admin/categorias")
 public class AdminCategoriasServlet extends HttpServlet {
 
     private static final String PAGINA = "/WEB-INF/views/admin/categorias.jsp";
-    private static final int TAMANHO_MAXIMO_NOME = 100; // same size as the db column
+    private static final int TAMANHO_MAXIMO_NOME = 100;
 
     private final CategoriaDAO categoriaDAO = new CategoriaDAO();
 
@@ -27,7 +30,7 @@ public class AdminCategoriasServlet extends HttpServlet {
 
         String editar = request.getParameter("editar");
         if (editar != null) {
-            Categoria categoria = categoriaDAO.findById(lerId(editar));
+            Categoria categoria = categoriaDAO.findById(Numeros.lerInteiro(editar));
             if (categoria == null) {
                 Sessao.definirMensagem(request, "warning", "Categoria não encontrada.");
                 response.sendRedirect(request.getContextPath() + "/admin/categorias");
@@ -57,7 +60,7 @@ public class AdminCategoriasServlet extends HttpServlet {
     private void salvar(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        int id = lerId(request.getParameter("id")); // 0 = categoria nova
+        int id = Numeros.lerInteiro(request.getParameter("id")); // 0 = categoria nova
         String nome = ValidadorUsuario.limpar(request.getParameter("nome"));
 
         String erro = null;
@@ -78,7 +81,6 @@ public class AdminCategoriasServlet extends HttpServlet {
         }
 
         if (erro != null) {
-            // forward keeps what was typed in the form
             request.setAttribute("erro", erro);
             request.setAttribute("categoriaEditada", categoria);
             mostrarPagina(request, response);
@@ -91,13 +93,13 @@ public class AdminCategoriasServlet extends HttpServlet {
     }
 
     private void excluir(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        switch (categoriaDAO.delete(lerId(request.getParameter("id")))) {
+        switch (categoriaDAO.delete(Numeros.lerInteiro(request.getParameter("id")))) {
             case EXCLUIDO:
                 Sessao.definirMensagem(request, "success", "Categoria excluída.");
                 break;
             case EM_USO:
                 Sessao.definirMensagem(request, "warning",
-                        "Essa categoria tem produtos cadastrados (inclusive os que saíram da loja) "
+                        "Essa categoria tem produtos cadastrados "
                       + "e não pode ser excluída. Você pode renomeá-la.");
                 break;
             default:
@@ -111,14 +113,5 @@ public class AdminCategoriasServlet extends HttpServlet {
             throws ServletException, IOException {
         request.setAttribute("categorias", categoriaDAO.listar());
         request.getRequestDispatcher(PAGINA).forward(request, response);
-    }
-
-    // anything that isn't a number becomes 0
-    private int lerId(String valor) {
-        try {
-            return valor == null ? 0 : Integer.parseInt(valor.trim());
-        } catch (NumberFormatException e) {
-            return 0;
-        }
     }
 }

@@ -1,9 +1,13 @@
 package ufc.modelo;
 
+/**
+ * Categoria de produtos.
+ */
 public class Categoria {
 
     private int id;
     private String nome;
+    private int quantidadeProdutos;
 
     public Categoria() {
     }
@@ -31,6 +35,14 @@ public class Categoria {
 
     public void setNome(String nome) {
         this.nome = nome;
+    }
+
+    public int getQuantidadeProdutos() {
+        return quantidadeProdutos;
+    }
+
+    public void setQuantidadeProdutos(int quantidadeProdutos) {
+        this.quantidadeProdutos = quantidadeProdutos;
     }
 
     @Override

@@ -13,15 +13,20 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 
+/**
+ * Servlet da troca de senha.
+ */
 @WebServlet("/minha-conta/senha")
 public class AlterarSenhaServlet extends HttpServlet {
 
     private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
+    private static final String PAGINA = "/WEB-INF/views/senha.jsp";
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        response.sendRedirect(request.getContextPath() + "/minha-conta");
+        request.getRequestDispatcher(PAGINA).forward(request, response);
     }
 
     @Override
@@ -48,11 +53,12 @@ public class AlterarSenhaServlet extends HttpServlet {
         }
 
         if (erro != null) {
-            MinhaContaServlet.mostrarErro(request, response, "senha", erro);
+            request.setAttribute("erro", erro);
+            request.getRequestDispatcher(PAGINA).forward(request, response);
             return;
         }
 
         Sessao.definirMensagem(request, "success", "Sua senha foi alterada.");
-        response.sendRedirect(request.getContextPath() + "/minha-conta");
+        response.sendRedirect(request.getContextPath() + "/minha-conta/senha");
     }
 }
