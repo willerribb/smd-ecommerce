@@ -145,6 +145,80 @@ function limparErroServidor() {
     });
 }
 
+// signup in steps: <form data-etapas> with <fieldset data-etapa>, buttons with data-avancar and data-voltar.
+// only the current step is checked before moving on
+function etapasCadastro() {
+    document.querySelectorAll("form[data-etapas]").forEach(form => {
+        const etapas = [...form.querySelectorAll("fieldset[data-etapa]")];
+        const mostrar = indice => {
+            etapas.forEach((etapa, i) => { etapa.hidden = i !== indice; });
+            focarPrimeiroCampo(etapas[indice]);
+        };
+        const avancar = etapa => {
+            const campos = [...etapa.querySelectorAll("input, select")];
+            campos.filter(campo => campo.dataset.confirma).forEach(campo => conferirConfirmacao(campo, true));
+            if (campos.every(campo => campo.checkValidity())) {
+                etapa.classList.remove("was-validated");
+                mostrar(etapas.indexOf(etapa) + 1);
+            } else {
+                etapa.classList.add("was-validated");
+            }
+        };
+        etapas.forEach((etapa, i) => {
+            etapa.querySelectorAll("[data-avancar]").forEach(botao => botao.addEventListener("click", () => avancar(etapa)));
+            etapa.querySelectorAll("[data-voltar]").forEach(botao => botao.addEventListener("click", () => mostrar(i - 1)));
+            if (i < etapas.length - 1) {
+                // enter in a middle step would submit the whole form
+                etapa.addEventListener("keydown", evento => {
+                    if (evento.key === "Enter" && evento.target.tagName === "INPUT") {
+                        evento.preventDefault();
+                        avancar(etapa);
+                    }
+                });
+            }
+        });
+    });
+}
+
+// <input data-cep>: with 8 digits, viacep fills the state, the city and the street (the street only if it's empty)
+function buscarCep() {
+    document.querySelectorAll("input[data-cep]").forEach(campo => {
+        const campos = campo.form.elements;
+        campo.addEventListener("input", async () => {
+            const cep = campo.value.replace(/\D/g, "");
+            if (cep.length !== 8) return;
+            try {
+                const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const dados = await resposta.json();
+                if (dados.erro) return;
+                campos.estado.value = dados.uf;
+                campos.cidade.value = dados.localidade;
+                if (!campos.endereco.value) campos.endereco.value = dados.logradouro;
+            } catch (erro) {
+                // offline or viacep down: the user types the address
+            }
+        });
+    });
+}
+
+// <input type="file" data-previa> inside .foto-produto: shows the chosen photo before saving
+function mostrarPrevia() {
+    document.querySelectorAll("input[type=file][data-previa]").forEach(campo => {
+        const bloco = campo.closest(".foto-produto");
+        const imagem = bloco.querySelector(".foto-previa img");
+        const vazia = bloco.querySelector(".foto-previa .miniatura-vazia");
+        const remover = bloco.querySelector("#removerFoto");
+        campo.addEventListener("change", () => {
+            const arquivo = campo.files[0];
+            if (!arquivo || !campo.checkValidity()) return;
+            imagem.src = URL.createObjectURL(arquivo);
+            imagem.hidden = false;
+            if (vazia) vazia.hidden = true;
+            if (remover) remover.checked = false;
+        });
+    });
+}
+
 recarregarAoVoltar();
 validarFormularios();
 conferirSenhas();
@@ -155,3 +229,6 @@ confirmarEnvio();
 limitarArquivos();
 limparArquivos();
 limparErroServidor();
+etapasCadastro();
+buscarCep();
+mostrarPrevia();

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Meus pedidos | IUVe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@1,700&family=Instrument+Sans:wght@400..700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
+    <link rel="stylesheet" href="../../webapp/css/styles.css">
+    <link rel="stylesheet" href="../../webapp/css/iuve.css">
+</head>
+<body>
+
+<div class="iuve-container">
+    <header class="barra">
+        <form class="barra-busca" role="search" action="loja_static.html" method="get">
+            <label for="busca" class="visually-hidden">Buscar produtos</label>
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" class="form-control" id="busca" name="busca" placeholder="O que você procura?">
+        </form>
+        <div class="barra-acoes">
+        <div class="dropdown">
+            <button type="button" class="btn btn-usuario" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="ph ph-user-circle" aria-hidden="true"></i>
+                <span>Olá, <strong class="fw-semibold">Maria</strong></span>
+                <i class="ph ph-caret-down" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end menu-usuario">
+                <li><a class="dropdown-item" href="minha-conta_static.html"><i class="ph ph-gear" aria-hidden="true"></i>Minha conta</a></li>
+                <li><a class="dropdown-item" href="meus-pedidos_static.html"><i class="ph ph-package" aria-hidden="true"></i>Meus pedidos</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form action="#" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item item-perigo"><i class="ph ph-sign-out" aria-hidden="true"></i>Sair da minha conta</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+            <button type="button" class="carrinho-atalho" data-bs-toggle="offcanvas" data-bs-target="#carrinhoLateral"
+                    aria-controls="carrinhoLateral">
+                <i class="ph ph-shopping-cart" aria-hidden="true"></i>
+                <span><span class="some-no-celular">Carrinho </span><strong>R$ 274,70</strong></span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <h1 class="titulo-pagina">Configurações da conta</h1>
+        <div class="conta">
+            <div class="conta-menu">
+                <nav class="menu-conta" aria-label="Minha conta">
+                    <div class="menu-conta-ola">
+                        <i class="ph ph-user-circle" aria-hidden="true"></i>
+                        <div>
+                            <div>Olá,</div>
+                            <div class="menu-conta-nome">Maria Silva</div>
+                        </div>
+                    </div>
+                <ul>
+                    <li><a class="menu-conta-item" href="minha-conta_static.html"><i class="ph ph-user" aria-hidden="true"></i>Visão geral</a></li>
+                </ul>
+                <ul>
+                    <li><a class="menu-conta-item" href="meus-pedidos_static.html" aria-current="page"><i class="ph ph-package" aria-hidden="true"></i>Meus pedidos</a></li>
+                </ul>
+                <ul>
+                    <li><a class="menu-conta-item" href="editar-perfil_static.html"><i class="ph ph-pencil-simple" aria-hidden="true"></i>Editar perfil</a></li>
+                    <li><a class="menu-conta-item" href="senha_static.html"><i class="ph ph-lock" aria-hidden="true"></i>Mudar senha</a></li>
+                    <li><a class="menu-conta-item" href="endereco_static.html"><i class="ph ph-house" aria-hidden="true"></i>Meu endereço</a></li>
+                </ul>
+                    <form action="#" method="post">
+                        <button type="submit" class="menu-conta-item item-perigo"><i class="ph ph-sign-out" aria-hidden="true"></i>Sair da minha conta</button>
+                    </form>
+                </nav>
+            </div>
+
+            <div class="conta-conteudo">
+                <section class="painel" aria-labelledby="tituloPedidos">
+                    <h2 id="tituloPedidos" class="painel-titulo">Meus pedidos</h2>
+                    <p class="painel-subtitulo">4 pedidos</p>
+                    <ul class="lista-pedidos">
+                        <li>
+                            <a href="pedido_static.html" class="pedido-link">
+                                <span class="pedido-resumo">
+                                    <span class="situacao situacao-confirmado"><i class="ph ph-check" aria-hidden="true"></i>Confirmado</span>
+                                    <span class="pedido-numero">Pedido nº 1024</span>
+                                    <span class="texto-apoio">Feito em 07/12/2026 · 5 itens · Total R$ 274,70</span>
+                                </span>
+                                <span class="pedido-fotos" aria-hidden="true"><span class="miniatura miniatura-media miniatura-vazia"></span><span class="miniatura miniatura-media miniatura-vazia"></span><span class="miniatura miniatura-media miniatura-vazia"></span></span>
+                                <i class="ph ph-caret-right fs-5" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="pedido_static.html" class="pedido-link">
+                                <span class="pedido-resumo">
+                                    <span class="situacao situacao-confirmado"><i class="ph ph-check" aria-hidden="true"></i>Confirmado</span>
+                                    <span class="pedido-numero">Pedido nº 1019</span>
+                                    <span class="texto-apoio">Feito em 28/11/2026 · 1 item · Total R$ 129,00</span>
+                                </span>
+                                <span class="pedido-fotos" aria-hidden="true"><span class="miniatura miniatura-media miniatura-vazia"></span></span>
+                                <i class="ph ph-caret-right fs-5" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="pedido_static.html?cancelado" class="pedido-link">
+                                <span class="pedido-resumo">
+                                    <span class="situacao situacao-cancelado"><i class="ph ph-x" aria-hidden="true"></i>Cancelado</span>
+                                    <span class="pedido-numero">Pedido nº 1012</span>
+                                    <span class="texto-apoio">Feito em 15/11/2026 · 2 itens · Total R$ 37,80</span>
+                                </span>
+                                <span class="pedido-fotos" aria-hidden="true"><span class="miniatura miniatura-media miniatura-vazia"></span></span>
+                                <i class="ph ph-caret-right fs-5" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="pedido_static.html" class="pedido-link">
+                                <span class="pedido-resumo">
+                                    <span class="situacao situacao-confirmado"><i class="ph ph-check" aria-hidden="true"></i>Confirmado</span>
+                                    <span class="pedido-numero">Pedido nº 1007</span>
+                                    <span class="texto-apoio">Feito em 02/11/2026 · 3 itens · Total R$ 152,30</span>
+                                </span>
+                                <span class="pedido-fotos" aria-hidden="true"><span class="miniatura miniatura-media miniatura-vazia"></span><span class="miniatura miniatura-media miniatura-vazia"></span></span>
+                                <i class="ph ph-caret-right fs-5" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </main>
+</div>
+
+<aside class="offcanvas offcanvas-end carrinho-lateral" tabindex="-1" id="carrinhoLateral" aria-labelledby="tituloCarrinhoLateral">
+    <div class="offcanvas-header d-block pb-0">
+        <h2 class="offcanvas-title h3 mb-0" id="tituloCarrinhoLateral">Meu carrinho</h2>
+        <p class="texto-apoio mb-0">5 itens</p>
+    </div>
+    <div class="offcanvas-body">
+        <ul class="carrinho-lista">
+            <li class="carrinho-item">
+                <span class="miniatura miniatura-media miniatura-vazia" aria-hidden="true"><i class="ph ph-image"></i></span>
+                <div class="carrinho-item-info">
+                    <span class="small">Introdução à Programação para Web</span>
+                    <strong>R$ 89,90</strong>
+                </div>
+                <form action="#" method="post" class="quantidade" aria-label="Quantidade de Introdução à Programação para Web">
+                    <input type="hidden" name="id" value="1">
+                    <button type="submit" name="acao" value="remover" class="btn btn-remover" aria-label="Remover Introdução à Programação para Web">
+                        <i class="ph ph-trash" aria-hidden="true"></i>
+                    </button>
+                    <output>1</output>
+                    <button type="submit" name="acao" value="aumentar" class="btn" aria-label="Aumentar a quantidade de Introdução à Programação para Web">
+                        <i class="ph ph-plus" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </li>
+            <li class="carrinho-item">
+                <span class="miniatura miniatura-media miniatura-vazia" aria-hidden="true"><i class="ph ph-image"></i></span>
+                <div class="carrinho-item-info">
+                    <span class="small">Caderno universitário 10 matérias</span>
+                    <strong>R$ 32,50</strong>
+                </div>
+                <form action="#" method="post" class="quantidade" aria-label="Quantidade de Caderno universitário 10 matérias">
+                    <input type="hidden" name="id" value="2">
+                    <button type="submit" name="acao" value="diminuir" class="btn" aria-label="Diminuir a quantidade de Caderno universitário 10 matérias">
+                        <i class="ph ph-minus" aria-hidden="true"></i>
+                    </button>
+                    <output>2</output>
+                    <button type="submit" name="acao" value="aumentar" class="btn" aria-label="Aumentar a quantidade de Caderno universitário 10 matérias">
+                        <i class="ph ph-plus" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </li>
+            <li class="carrinho-item">
+                <span class="miniatura miniatura-media miniatura-vazia" aria-hidden="true"><i class="ph ph-image"></i></span>
+                <div class="carrinho-item-info">
+                    <span class="small">Mouse sem fio</span>
+                    <strong>R$ 59,90</strong>
+                </div>
+                <form action="#" method="post" class="quantidade" aria-label="Quantidade de Mouse sem fio">
+                    <input type="hidden" name="id" value="5">
+                    <button type="submit" name="acao" value="diminuir" class="btn" aria-label="Diminuir a quantidade de Mouse sem fio">
+                        <i class="ph ph-minus" aria-hidden="true"></i>
+                    </button>
+                    <output>2</output>
+                    <button type="submit" name="acao" value="aumentar" class="btn" aria-label="Aumentar a quantidade de Mouse sem fio">
+                        <i class="ph ph-plus" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+    <div class="p-3 pt-0">
+        <div class="linha-total border-top pt-3 mb-3">
+            <span class="d-inline-flex align-items-center gap-2"><i class="ph ph-coins" aria-hidden="true"></i>Subtotal</span>
+            <strong class="fs-5">R$ 274,70</strong>
+        </div>
+        <div class="d-grid gap-2">
+            <a href="carrinho_static.html" class="btn btn-escuro btn-lg">Ir para o carrinho</a>
+            <button type="button" class="btn btn-contorno btn-lg" data-bs-dismiss="offcanvas">Continuar comprando</button>
+        </div>
+    </div>
+</aside>
+
+<script src="../../webapp/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="../../webapp/js/app.js"></script>
+</body>
+</html>
